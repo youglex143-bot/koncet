@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Panel Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-white p-4">
+  <div class="max-w-2xl mx-auto space-y-4">
+    <div class="flex gap-2">
+        <button onclick="show('input')" class="bg-slate-700 px-3 py-2 text-xs">Karyawan</button>
+        <button onclick="show('log')" class="bg-slate-700 px-3 py-2 text-xs">Log Foto</button>
+    </div>
+
+    <!-- Input Karyawan -->
+    <div id="tab-input" class="bg-slate-800 p-4 rounded">
+        <input id="n" placeholder="Nama" class="w-full bg-slate-900 p-2 mb-2">
+        <input id="p" placeholder="PIN" class="w-full bg-slate-900 p-2 mb-2">
+        <button onclick="save()" class="bg-blue-600 w-full py-2">Simpan</button>
+        <div id="list" class="mt-4 text-xs space-y-1"></div>
+    </div>
+
+    <!-- Log -->
+    <div id="tab-log" class="hidden grid grid-cols-2 gap-2 text-xs"></div>
+  </div>
+
+  <script>
+    const API_URL = "https://keyvalue.impartus.com/13904tigacahaya_";
+    let emps=[], att={};
+    async function init() {
+        emps = await (await fetch(API_URL + "EMP")).json().catch(() => []);
+        att = await (await fetch(API_URL + "ATT")).json().catch(() => ({}));
+        render();
+    }
+    function show(t) {
+        document.getElementById('tab-input').classList.toggle('hidden', t!=='input');
+        document.getElementById('tab-log').classList.toggle('hidden', t!=='log');
+    }
+    async function save() {
+        emps.push({id:Date.now(), name:document.getElementById('n').value, pin:document.getElementById('p').value});
+        await fetch(API_URL + "EMP", {method:'POST', body:JSON.stringify(emps)});
+        init();
+    }
+    function render() {
+        document.getElementById('list').innerHTML = emps.map(e => `<div>${e.name} (PIN: ${e.pin})</div>`).join('');
+        document.getElementById('tab-log').innerHTML = Object.values(att).map(r => r.photo ? `
+            <div class="bg-slate-800 p-2"><img src="${r.photo}" class="w-full h-20 object-cover mb-1">
+            <p>${r.name}</p><a href="https://maps.google.com/?q=${r.lat},${r.lon}" class="text-blue-400">📍 Lokasi</a></div>` : '').join('');
+    }
+    window.onload = init;
+  </script>
+</body>
+</html>
